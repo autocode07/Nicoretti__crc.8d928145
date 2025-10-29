@@ -1,0 +1,12 @@
+.html-documentation/
+.idea
+dist
+.tox
+venv/
+__pycache__/*
+docs/_build/*
+.coverage
+*.egg-info/
+*.pyc
+*/__pychache__/*
+.envrc
