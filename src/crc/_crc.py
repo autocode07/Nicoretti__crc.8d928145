@@ -627,14 +627,16 @@ def table(args: argparse.Namespace) -> bool:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """TODO: Implement this function"""
     parser = _argument_parser()
     args = parser.parse_args(argv)
-    if "func" in args:
-        exit_code = 0 if args.func(args) else -1
-        sys.exit(exit_code)
+    
+    if hasattr(args, 'func'):
+        success = args.func(args)
+        sys.exit(0 if success else 1)
     else:
         parser.print_help()
-        sys.exit(-1)
+        sys.exit(1)
 
 
 # Although there's a __main__.py to invoke main(), let's keep this in for users who
