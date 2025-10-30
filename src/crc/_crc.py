@@ -567,15 +567,11 @@ class Crc32(enum.Enum):
 
 
 @enum.unique
+@enum.unique
 class Crc64(enum.Enum):
-    CRC64 = Configuration(
-        width=64,
-        polynomial=0x42F0E1EBA9EA3693,
-        init_value=0x0000000000000000,
-        final_xor_value=0x0000000000000000,
-        reverse_input=False,
-        reverse_output=False,
-    )
+    CRC64 = Configuration(width=64, polynomial=4823603603198064275,
+        init_value=0, final_xor_value=0, reverse_input=False,
+        reverse_output=False)
 
 
 def _argument_parser() -> argparse.ArgumentParser:
