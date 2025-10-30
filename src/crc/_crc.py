@@ -217,8 +217,8 @@ class BasicRegister(AbstractRegister):
         """
         if index >= (self._config.width / 8) or index < 0:
             raise IndexError
-        shift_offset = index * 8
-        return (self.register & (0xFF << shift_offset)) >> shift_offset
+        shift_offset = 8 * index
+        return ((0xFF << shift_offset) & self.register) >> shift_offset
 
     def init(self) -> None:
         """
