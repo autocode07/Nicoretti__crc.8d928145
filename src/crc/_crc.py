@@ -75,6 +75,7 @@ class Byte(numbers.Number):
         return (self[i] for i in range(len(self)))
 
     def __int__(self) -> int:
+        """TODO: Implement this function"""
         return self.value
 
     @property
