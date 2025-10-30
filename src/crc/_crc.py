@@ -123,11 +123,10 @@ class AbstractRegister(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def digest(self) -> int:
         """
-        Final crc checksum will be calculated.
-
-        Returns:
-            Final crc result/value (applies pending operations like final xor).
+        See `AbstractRegister.digest`
         """
+        value = self.reverse() if self._config.reverse_output else self.register
+        return value ^ self._config.final_xor_value
 
     @abc.abstractmethod
     def reverse(self) -> int:
