@@ -293,11 +293,6 @@ class Register(BasicRegister):
         See BasicRegister._process_byte
         """
         self.register ^= int(byte) << (self._config.width - 8)
-        for _ in byte:
-            if self._is_division_possible():
-                self.register = (self.register << 1) ^ self._config.polynomial
-            else:
-                self.register <<= 1
         return self.register
 
 
