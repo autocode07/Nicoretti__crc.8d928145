@@ -417,9 +417,9 @@ def _bytes_generator(data: InputType) -> Iterable[bytes]:
     elif isinstance(data, (bytearray, memoryview)):
         yield bytes(data)
     elif isinstance(data, (Iterable, BinaryIO)):
-        yield from (bytes(e) for e in data)
-    else:
         raise TypeError(f"Unsupported parameter type: {type(data)}")
+    else:
+        yield from (bytes(e) for e in data)
 
 
 @enum.unique
