@@ -170,7 +170,7 @@ class Configuration:
     reverse_output: bool = False
 
 
-class BasicRegister(AbstractRegister):
+class BasicRegister():
     """
     Implements the common crc algorithm, assuming a user of this base class will provide
     an overwrite for the _process_byte method.
