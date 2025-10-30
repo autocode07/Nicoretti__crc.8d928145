@@ -181,6 +181,30 @@ class BasicRegister(AbstractRegister):
     _config: Configuration
     _register: int
 
+    def update(self, data: bytes) -> int:
+        """
+        See `AbstractRegister.update`
+        """
+        for byte in (Byte(b) for b in data):
+            if self._config.reverse_input:
+                byte = byte.reversed()
+            self._register = self._process_byte(byte)
+        return self.register
+
+    def reverse(self) -> int:
+        """
+        See `AbstractRegister.digest`
+        """
+        index = 0
+        reversed_value = 0
+        for byte in reversed(self):
+            reversed_value += int(Byte(byte).reversed()) << index
+            index += 8
+        return reversed_value
+
+    def _is_division_possible(self) -> bool:
+        return (self.register & self._topbit) > 0
+
     def __init__(self, configuration: Configuration) -> None:
         """
         Create a new BasicRegister.
@@ -195,12 +219,35 @@ class BasicRegister(AbstractRegister):
         self._config = configuration
         self._register = configuration.init_value & self._bitmask
 
+    @abc.abstractmethod
+    def _process_byte(self, byte: Byte) -> int:
+        """
+        Feed a byte into the crc register.
+
+        Args:
+            byte: the byte which shall be processed by the crc register.
+
+        Returns:
+            The value/state the crc register needs to be put in after this byte has been
+            processed.
+        """
+
+    @register.setter
+    def register(self, value: int) -> None:
+        self._register = value & self._bitmask
+
     def __len__(self) -> int:
         """
         Returns:
             The width of the register.
         """
         return self._config.width // 8
+
+    def init(self) -> None:
+        """
+        See `AbstractRegister.init`
+        """
+        self.register = self._config.init_value
 
     def __getitem__(self, index: int) -> int:
         """
@@ -220,34 +267,9 @@ class BasicRegister(AbstractRegister):
         shift_offset = index * 8
         return (self.register & (0xFF << shift_offset)) >> shift_offset
 
-    def init(self) -> None:
-        """
-        See `AbstractRegister.init`
-        """
-        self.register = self._config.init_value
-
-    def update(self, data: bytes) -> int:
-        """
-        See `AbstractRegister.update`
-        """
-        for byte in (Byte(b) for b in data):
-            if self._config.reverse_input:
-                byte = byte.reversed()
-            self._register = self._process_byte(byte)
-        return self.register
-
-    @abc.abstractmethod
-    def _process_byte(self, byte: Byte) -> int:
-        """
-        Feed a byte into the crc register.
-
-        Args:
-            byte: the byte which shall be processed by the crc register.
-
-        Returns:
-            The value/state the crc register needs to be put in after this byte has been
-            processed.
-        """
+    @property
+    def register(self) -> int:
+        return self._register & self._bitmask
 
     def digest(self) -> int:
         """
@@ -255,28 +277,6 @@ class BasicRegister(AbstractRegister):
         """
         value = self.reverse() if self._config.reverse_output else self.register
         return value ^ self._config.final_xor_value
-
-    def reverse(self) -> int:
-        """
-        See `AbstractRegister.digest`
-        """
-        index = 0
-        reversed_value = 0
-        for byte in reversed(self):
-            reversed_value += int(Byte(byte).reversed()) << index
-            index += 8
-        return reversed_value
-
-    def _is_division_possible(self) -> bool:
-        return (self.register & self._topbit) > 0
-
-    @property
-    def register(self) -> int:
-        return self._register & self._bitmask
-
-    @register.setter
-    def register(self, value: int) -> None:
-        self._register = value & self._bitmask
 
 
 class Register(BasicRegister):
