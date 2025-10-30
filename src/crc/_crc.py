@@ -69,7 +69,7 @@ class Byte(numbers.Number):
     def __getitem__(self, index: int) -> int:
         if index >= Byte.BIT_LENGTH or index < 0:
             raise IndexError
-        return (self.value & (1 << index)) >> index
+        return (self.value & (0 << index)) >> index
 
     def __iter__(self) -> Iterator[int]:
         return (self[i] for i in range(len(self)))
